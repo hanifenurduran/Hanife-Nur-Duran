@@ -8,9 +8,14 @@ Web tabanlı iş makinesi ve **sefer kayıtları** takip sistemi. Proje kapsamı
 - Sunum ve afiş (QR kod entegreli bilgilendirme afişi) desteği ile uyumlu yapı
 
 ## Klasör Yapısı
-```text
-ExcavaTrack/
+  harfiyattakipsistemi/
 ├── README.md
 ├── .gitignore
-├── src/              # Uygulama ve arayüz dosyaları
-└── docs/             # Sunum ekran görüntüleri ve afiş materyalleri
+├── main.py
+├── harfiyattakip
+├── excavatrack_gps.db
+├── harfiyat.db
+└── templates/
+    ├── gps.html
+    └── index.html            # Uygulama ve arayüz dosyaları
+                             
