@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExcavaTrack - GPS Konum Takibi</title>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --primary: #8b1e3f;
+      --primary-dark: #68132d;
+      --accent: #f59e0b;
+      --text: #2b1d22;
+      --muted: #6e5860;
+      --border: #edd9df;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fff5f7 0%, #fffaf0 50%, #fdf2f8 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(139, 30, 63, 0.06);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+    .topbar p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .nav-link {
+      text-decoration: none;
+      background: #fff1f5;
+      color: var(--primary);
+      border: 1px solid #f3c6d3;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(139, 30, 63, 0.06);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d9bec7;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fffdfd;
+    }
+    button.primary-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary-btn:hover {
+      background: var(--primary-dark);
+    }
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f3e5ea;
+      text-align: left;
+    }
+    th { color: var(--primary); }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>ExcavaTrack • Canlı GPS Konum Modülü</h1>
+        <p>Telefon tarayıcısından anlık koordinat alımı ve saha içi/dışı kontrolü</p>
+      </div>
+      <a class="nav-link" href="/">Ana Sisteme Dön</a>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label for="operatorName">Operatör Adı Soyadı</label>
+          <input id="operatorName" type="text" placeholder="Örn: Ahmet Yılmaz" />
+        </div>
+        <div>
+          <label for="machinePlate">Makine / Araç Plakası</label>
+          <input id="machinePlate" type="text" placeholder="Örn: 60 HR 123" />
+        </div>
+      </div>
+
+      <button class="primary-btn" id="btnLocation" type="button">
+        Telefon Konumunu Al ve Kaydet
+      </button>
+
+      <div class="status-box" id="statusBox"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0; font-size: 1.05rem; color: var(--primary);">Son Konum Kayıtları</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Operatör</th>
+              <th>Plaka</th>
+              <th>Koordinat</th>
+              <th>Mesafe</th>
+              <th>Durum</th>
+              <th>Tarih/Saat</th>
+            </tr>
+          </thead>
+          <tbody id="locationsBody">
+            <tr><td colspan="6">Kayıtlar yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const btnLocation = document.getElementById("btnLocation");
+    const statusBox = document.getElementById("statusBox");
+    const locationsBody = document.getElementById("locationsBody");
+
+    function showStatus(html, isError = false) {
+      statusBox.style.display = "block";
+      statusBox.style.background = isError ? "#fee2e2" : "#fdf2f8";
+      statusBox.style.color = isError ? "#991b1b" : "#500724";
+      statusBox.innerHTML = html;
+    }
+
+    async function loadLocations() {
+      try {
+        const res = await fetch("/api/locations");
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          locationsBody.innerHTML = '<tr><td colspan="6">Henüz konum kaydı yok.</td></tr>';
+          return;
+        }
+        locationsBody.innerHTML = rows.map(r => {
+          const badgeClass = r.location_status === "SAHA İÇİNDE" ? "badge-ok" : "badge-warn";
+          return `
+            <tr>
+              <td>${r.operator_name}</td>
+              <td>${r.machine_plate}</td>
+              <td>${Number(r.latitude).toFixed(5)}, ${Number(r.longitude).toFixed(5)}</td>
+              <td>${r.distance_m} m</td>
+              <td><span class="badge ${badgeClass}">${r.location_status}</span></td>
+              <td>${r.recorded_at}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        locationsBody.innerHTML = '<tr><td colspan="6">Kayıtlar alınamadı.</td></tr>';
+      }
+    }
+
+    btnLocation.addEventListener("click", () => {
+      const operator_name = document.getElementById("operatorName").value.trim();
+      const machine_plate = document.getElementById("machinePlate").value.trim();
+
+      if (!operator_name || !machine_plate) {
+        showStatus("Lütfen operatör adını ve makine plakasını girin.", true);
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        showStatus("Bu tarayıcı konum servisini desteklemiyor.", true);
+        return;
+      }
+
+      btnLocation.disabled = true;
+      btnLocation.textContent = "Konum alınıyor...";
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const payload = {
+              operator_name,
+              machine_plate,
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy_m: pos.coords.accuracy
+            };
+
+            const res = await fetch("/api/location-update", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (!res.ok || !data.ok) {
+              showStatus(data.error || "Kayıt sırasında hata oluştu.", true);
+            } else {
+              showStatus(
+                `Konum kaydedildi! <strong>${data.location_status}</strong> • Şantiyeye uzaklık: <strong>${data.distance_m} m</strong> (${data.recorded_at})`
+              );
+              await loadLocations();
+            }
+          } catch (err) {
+            showStatus("Sunucuya bağlanırken hata oluştu.", true);
+          } finally {
+            btnLocation.disabled = false;
+            btnLocation.textContent = "Telefon Konumunu Al ve Kaydet";
+          }
+        },
+        (err) => {
+          btnLocation.disabled = false;
+          btnLocation.textContent = "Telefon Konumunu Al ve Kaydet";
+          showStatus("Konum alınamadı: " + err.message, true);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    });
+
+    loadLocations();
+  </script>
+</body>
+</html>
